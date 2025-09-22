@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Enhanced Image Gallery</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #111;
+        color: #fff;
+        margin: 0;
+        padding: 0;
+    }
+    h1 {
+        text-align: center;
+        padding: 20px;
+    }
+
+    /* Filter Buttons */
+    .filter-btns {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+    .filter-btns button {
+        background: #333;
+        color: #fff;
+        border: none;
+        padding: 10px 20px;
+        margin: 5px;
+        cursor: pointer;
+        border-radius: 5px;
+        transition: background 0.3s;
+    }
+    .filter-btns button:hover {
+        background: #f39c12;
+    }
+
+    /* Gallery Grid */
+    .gallery {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 15px;
+        padding: 20px;
+    }
+    .gallery-item {
+        position: relative;
+        overflow: hidden;
+        border-radius: 10px;
+        cursor: pointer;
+    }
+    .gallery-item img {
+        width: 100%;
+        height: auto;
+        display: block;
+        transition: transform 0.4s ease, filter 0.4s ease;
+    }
+    .gallery-item:hover img {
+        transform: scale(1.1);
+        filter: brightness(0.8);
+    }
+    .gallery-item .overlay {
+        position: absolute;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.6);
+        color: #fff;
+        width: 100%;
+        text-align: center;
+        padding: 10px;
+        opacity: 0;
+        transition: opacity 0.4s ease;
+    }
+    .gallery-item:hover .overlay {
+        opacity: 1;
+    }
+
+    /* Lightbox */
+    .lightbox {
+        display: none;
+        position: fixed;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        background: rgba(0,0,0,0.9);
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        z-index: 999;
+    }
+    .lightbox img {
+        max-width: 90%;
+        max-height: 80%;
+        border-radius: 10px;
+    }
+    .lightbox .controls {
+        margin-top: 20px;
+    }
+    .lightbox button {
+        background: #f39c12;
+        border: none;
+        padding: 10px 15px;
+        margin: 0 10px;
+        cursor: pointer;
+        border-radius: 5px;
+        font-size: 16px;
+    }
+
+    /* Responsive Text */
+    @media (max-width: 600px) {
+        .gallery-item .overlay {
+            font-size: 14px;
+            padding: 6px;
+        }
+        .lightbox button {
+            font-size: 14px;
+            padding: 8px 12px;
+        }
+    }
+</style>
+</head>
+<body>
+
+<h1>🌟 Unique Image Gallery 🌟</h1>
+
+<div class="filter-btns">
+    <button data-filter="all">All</button>
+    <button data-filter="nature">Nature</button>
+    <button data-filter="city">City</button>
+    <button data-filter="animals">Animals</button>
+    
+</div>
+
+<div class="gallery" id="gallery">
+    <div class="gallery-item" data-category="nature">
+        <img src="https://picsum.photos/id/1018/600/400" alt="">
+        <div class="overlay">Nature View</div>
+    </div>
+    <div class="gallery-item" data-category="city">
+        <img src="https://picsum.photos/id/1015/600/400" alt="">
+        <div class="overlay">City Lights</div>
+    </div>
+    <div class="gallery-item" data-category="animals">
+        <img src="https://picsum.photos/id/1024/600/400" alt="">
+        <div class="overlay">Animal Friend</div>
+    </div>
+    <div class="gallery-item" data-category="nature">
+        <img src="https://picsum.photos/id/1016/600/400" alt="">
+        <div class="overlay">Mountain View</div>
+    </div>
+    <div class="gallery-item" data-category="city">
+        <img src="https://picsum.photos/id/1031/600/400" alt="">
+        <div class="overlay">Urban Jungle</div>
+    </div>
+    <div class="gallery-item" data-category="animals">
+        <img src="https://picsum.photos/id/237/600/400" alt="">
+        <div class="overlay">Cute Dog</div>
+    </div>
+   
+    
+    
+</div>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox">
+    <img id="lightbox-img" src="" alt="">
+    <div class="controls">
+        <button id="prevBtn">⏮ Prev</button>
+        <button id="nextBtn">Next ⏭</button>
+        <button id="closeBtn">❌ Close</button>
+    </div>
+</div>
+
+<script>
+    const galleryItems = document.querySelectorAll('.gallery-item');
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightbox-img');
+    const nextBtn = document.getElementById('nextBtn');
+    const prevBtn = document.getElementById('prevBtn');
+    const closeBtn = document.getElementById('closeBtn');
+    const filterBtns = document.querySelectorAll('.filter-btns button');
+
+    let currentIndex = 0;
+    let currentItems = [...galleryItems];
+
+    // Open Lightbox
+    galleryItems.forEach((item, index) => {
+        item.addEventListener('click', () => {
+            currentIndex = index;
+            showLightbox();
+        });
+    });
+
+    function showLightbox() {
+        lightbox.style.display = 'flex';
+        lightboxImg.src = currentItems[currentIndex].querySelector('img').src;
+    }
+
+    // Navigation
+    nextBtn.addEventListener('click', () => {
+        currentIndex = (currentIndex + 1) % currentItems.length;
+        showLightbox();
+    });
+    prevBtn.addEventListener('click', () => {
+        currentIndex = (currentIndex - 1 + currentItems.length) % currentItems.length;
+        showLightbox();
+    });
+    closeBtn.addEventListener('click', () => {
+        lightbox.style.display = 'none';
+    });
+
+    // Filter Images
+    filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const category = btn.getAttribute('data-filter');
+            currentItems = [];
+            galleryItems.forEach((item, index) => {
+                if (category === 'all' || item.dataset.category === category) {
+                    item.style.display = 'block';
+                    currentItems.push(item);
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        });
+    });
+
+    // Close lightbox when clicking outside image
+    lightbox.addEventListener('click', (e) => {
+        if (e.target === lightbox) {
+            lightbox.style.display = 'none';
+        }
+    });
+</script>
+
+</body>
+</html>
